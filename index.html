@@ -325,6 +325,97 @@ body.auth-mode{background:#071329;min-height:100vh}body.auth-mode>header{display
 .calc-pie-layout .calc-legend{min-width:0;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){.calc-pie-layout{gap:12px}.calc-pie-layout .calc-donut{width:min(190px,58vw);height:min(190px,58vw)}.calc-pie-layout .calc-legend{width:100%}}
 
+
+/* SME dashboard redesign based on supplied reference; bank branding excluded */
+body{background:#edf3ff!important;color:#10234a}
+header{position:sticky;top:0;z-index:90;background:linear-gradient(110deg,#07356d,#0756a6 60%,#092d60)!important;min-height:88px;padding:10px 22px!important;box-shadow:0 5px 18px #082b5526}
+header .head{max-width:none!important;min-height:66px;display:flex;align-items:center;gap:20px}
+header .brand-block{border-left:1px solid #ffffff55;padding-left:22px}
+header .brand-block h1{font-size:clamp(22px,2.5vw,31px)!important;font-weight:900}
+header .brand-block p{font-size:13px!important;opacity:.95}
+header .brand-block:before{content:"SME";width:46px;height:46px;border:2px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;float:left;margin:3px 14px 0 0}
+#appView{max-width:none!important;margin:0!important;padding:18px 20px 30px 250px!important}
+#appView>.panel.topline{display:none!important}
+#tabs{position:fixed!important;z-index:85;left:0;top:88px;bottom:0;width:232px;overflow-y:auto;display:flex!important;flex-direction:column;align-items:stretch;gap:7px;padding:20px 12px!important;background:linear-gradient(180deg,#082b55,#061e40)!important;border:0!important;border-radius:0!important;box-shadow:4px 0 18px #061e4022}
+#tabs:before{content:"SME DAILY TASKS  •  TRACK • MANAGE • GROW";display:block;color:#dceaff;font-size:10px;font-weight:800;letter-spacing:.7px;padding:6px 9px 17px}
+#tabs button{width:100%;min-height:52px;display:flex!important;align-items:center;justify-content:flex-start;gap:13px;padding:9px 13px!important;border-radius:12px!important;border:1px solid transparent!important;background:transparent!important;color:#eaf3ff!important;text-align:left;box-shadow:none!important}
+#tabs button .navicon{width:28px;min-width:28px;font-size:21px;text-align:center}
+#tabs button .navlabel{font-size:14px;font-weight:750}
+#tabs button.active{background:linear-gradient(100deg,#087df4,#075bd0)!important;color:white!important;box-shadow:0 6px 16px #0875ed55!important}
+#tabs button:hover:not(.active){background:#164477!important}
+#dashboard{max-width:1600px!important;margin:0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px!important;align-items:stretch}
+#dashboard>.sme-ref-banner{grid-column:1/-1}
+#dashboard>#taskMonitorPanel{grid-column:1/-1}
+#dashboard>.dash-section-visits{grid-column:1}
+#dashboard>.dash-section-overview{grid-column:2}
+#dashboard>.dash-section-leads{grid-column:1}
+#dashboard>.dashboard-lower-grid{grid-column:2;display:grid;grid-template-columns:1fr!important;gap:14px}
+#dashboard .dash-section{min-width:0;border:1px solid #dce7f7!important;border-radius:16px!important;padding:16px!important;background:linear-gradient(145deg,#fff,#f9fbff)!important;box-shadow:0 5px 17px #193e7514!important}
+#dashboard .dash-section-heading{margin-bottom:13px!important}
+#dashboard .dash-section-heading h2{font-size:19px!important;font-weight:850!important;color:#0c2450!important}
+#dashboard .dash-section-heading p{font-size:11px!important}
+#dashboard .dash-section-icon{color:#0878e8!important}
+#dashboard .task-monitor-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important}
+#dashboard .task-kpi{min-width:0;min-height:130px!important;border:0!important;border-radius:15px!important;padding:16px!important;color:#fff!important;box-shadow:0 5px 14px #143b6d20!important}
+#dashboard .task-kpi-report{background:linear-gradient(135deg,#0b8bf4,#0754c5)!important}
+#dashboard .task-kpi-daily{background:linear-gradient(135deg,#20ca4c,#07883b)!important}
+#dashboard .task-kpi-monthly{background:linear-gradient(135deg,#9b3de2,#6520ad)!important}
+#dashboard .task-kpi-officers{background:linear-gradient(135deg,#0db9ad,#07868c)!important}
+#dashboard .task-kpi-label{font-size:14px!important;font-weight:800!important;color:white!important}
+#dashboard .task-kpi-value{font-size:29px!important;font-weight:900!important;color:white!important}
+#dashboard .task-kpi-foot{font-size:11px!important;color:#f1f7ff!important}
+#dashboard .dashboard-metric-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important}
+#dashboard .metric-card{min-width:0;min-height:126px!important;border:0!important;border-radius:14px!important;padding:14px!important;color:white!important;box-shadow:0 4px 13px #173d6d22!important}
+#dashboard .metric-blue{background:linear-gradient(145deg,#35a8ff,#0759c4)!important}
+#dashboard .metric-purple{background:linear-gradient(145deg,#bd55f1,#6b25b5)!important}
+#dashboard .metric-green{background:linear-gradient(145deg,#32d982,#07884f)!important}
+#dashboard .metric-orange{background:linear-gradient(145deg,#ffc45b,#ec8714)!important}
+#dashboard .metric-card .metric{font-size:25px!important;font-weight:900!important;color:white!important}
+#dashboard .metric-card .label{font-size:11px!important;font-weight:750!important;color:white!important}
+#dashboard .metric-symbol{font-size:24px!important;color:white!important}
+#dashboard .lead-status-grid{gap:10px!important}
+#dashboard .lead-status-grid>*{border-radius:13px!important;box-shadow:0 4px 12px #173d6d1b!important}
+.sme-ref-banner{position:relative;isolation:isolate;overflow:hidden;min-height:150px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px 28px;border:1px solid #b9d5f7;border-radius:17px;background:linear-gradient(112deg,#dcecff 0%,#f8fbff 52%,#c6e0ff 100%);box-shadow:0 5px 18px #193e7514}
+.sme-ref-banner-copy{position:relative;z-index:2}
+.sme-ref-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#1471d2}
+.sme-ref-banner-copy h2{margin:7px 0 5px;font-size:clamp(23px,2.4vw,31px);line-height:1.2;font-weight:900;color:#0a2250}
+.sme-ref-banner-copy p{margin:0 0 12px;font-size:15px;font-weight:600;color:#17365f}
+.sme-ref-date{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:750;color:#123c73}
+.sme-ref-quote{position:relative;z-index:2;padding:10px 17px;color:#fff;font-size:clamp(17px,2vw,24px);font-weight:850;font-style:italic;line-height:1.3;text-align:center;text-shadow:0 2px 8px #082d5b66}
+.sme-ref-quote i{display:block;width:76px;height:4px;margin:10px auto 0;border-radius:8px;background:#ffd34e;transform:rotate(-8deg)}
+.sme-ref-orb{position:absolute;z-index:1;display:block;border-radius:50%;pointer-events:none}
+.sme-ref-orb-a{width:320px;height:320px;right:65px;top:-205px;background:linear-gradient(135deg,#147de7,#0752a9);opacity:.9}
+.sme-ref-orb-b{width:250px;height:250px;right:-85px;bottom:-190px;background:#0b4389}
+@media(max-width:1050px){#dashboard{display:flex!important;flex-direction:column!important}#dashboard .task-monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dashboard .dashboard-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dashboard .dashboard-lower-grid{grid-template-columns:1fr!important}}
+@media(max-width:650px){
+ body{padding-top:66px!important;padding-bottom:78px!important}
+ header{min-height:66px!important;height:66px!important;padding:4px 10px!important}
+ header .head{min-height:56px;gap:8px}
+ header .brand-block{padding-left:10px}
+ header .brand-block:before{width:34px;height:34px;font-size:11px;margin:5px 8px 0 0}
+ header .brand-block h1{font-size:15px!important}
+ header .brand-block p{font-size:9px!important}
+ #appView{padding:10px 9px 18px!important}
+ #tabs{top:auto!important;bottom:0!important;left:0;right:0;width:auto;height:auto;max-height:78px;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;flex-direction:row!important;gap:2px;padding:5px 3px calc(5px + env(safe-area-inset-bottom))!important}
+ #tabs:before{display:none}
+ #tabs button{min-height:54px!important;display:flex!important;flex-direction:column!important;justify-content:center;gap:2px;padding:3px 1px!important}
+ #tabs button .navicon{width:auto;min-width:0;font-size:17px}
+ #tabs button .navlabel{font-size:9px;white-space:nowrap}
+ .sme-ref-banner{min-height:142px;padding:16px 13px;align-items:flex-start}
+ .sme-ref-banner-copy h2{font-size:21px}
+ .sme-ref-banner-copy p{font-size:11px;max-width:210px}
+ .sme-ref-date{font-size:9px}
+ .sme-ref-quote{align-self:flex-end;font-size:13px;padding:5px 0}
+ .sme-ref-orb-a{right:-40px;top:-190px}
+ #dashboard .dash-section{padding:12px!important}
+ #dashboard .task-monitor-grid,#dashboard .dashboard-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard .task-kpi{min-height:105px!important;padding:11px!important}
+ #dashboard .task-kpi-label{font-size:11px!important}
+ #dashboard .task-kpi-value{font-size:22px!important}
+ #dashboard .metric-card{min-height:105px!important;padding:10px!important}
+ #dashboard .metric-card .metric{font-size:20px!important}
+}
+
 </style></head><body>
 <header><div class="head"><button type="button" class="secondary hidden" id="backBtn" aria-label="Go back" title="Back">←</button><div class="brand-block"><h1>SME Daily Tasks</h1><p>Cloud-based • Multi-officer • Bangla / English data</p></div><div id="headerUser" class="muted" style="color:white;text-align:right"></div></div></header>
 <main class="wrap">
@@ -336,6 +427,17 @@ body.auth-mode{background:#071329;min-height:100vh}body.auth-mode>header{display
 <div class="panel topline"><div><div class="actions no-print"><button type="button" class="secondary" id="homeBtn">⌂ Home</button></div><strong id="welcome"></strong><div class="muted" id="roleInfo"></div></div></div>
 <nav class="tabs no-print" id="tabs"><button type="button" class="active" data-tab="dashboard"><span class="navicon">⌂</span><span class="navlabel">Home</span></button><button type="button" data-tab="customers"><span class="navicon">▤</span><span class="navlabel">Survey</span></button><button type="button" data-tab="reports"><span class="navicon">▥</span><span class="navlabel">Reports</span></button><button type="button" data-tab="visits"><span class="navicon">▦</span><span class="navlabel">Customer Visit</span></button><button type="button" data-tab="dailyTasks"><span class="navicon">☑</span><span class="navlabel">Daily Tasks</span></button><button type="button" data-tab="profile"><span class="navicon">◉</span><span class="navlabel">Profile</span></button><button type="button" data-tab="admin" id="adminTab" class="hidden"><span class="navicon">⚙</span><span class="navlabel">Admin</span></button><button type="button" data-tab="calculator"><span class="navicon">🧮</span><span class="navlabel">Finance</span></button><button type="button" data-tab="settings"><span class="navicon">☼</span><span class="navlabel">Settings</span></button></nav>
 <section id="dashboard">
+<div class="sme-ref-banner" id="smeRefBanner">
+  <div class="sme-ref-banner-copy">
+    <span class="sme-ref-eyebrow">SME DAILY TASKS</span>
+    <h2>Welcome Back!</h2>
+    <p>Let's achieve our daily targets together</p>
+    <div class="sme-ref-date">▦ <time id="smeRefDate"></time></div>
+  </div>
+  <div class="sme-ref-quote">“Plan Well,<br>Perform Better”<i></i></div>
+  <span class="sme-ref-orb sme-ref-orb-a"></span><span class="sme-ref-orb sme-ref-orb-b"></span>
+</div>
+
 <section class="dash-section dash-section-monitor" id="taskMonitorPanel" aria-labelledby="taskMonitorHeading"><div class="dash-section-heading"><div><span class="dash-kicker">TEAM ACTIVITY</span><h2 id="taskMonitorHeading">Daily Tasks Submission Monitor</h2><p>চলতি মাস, আজকের রিপোর্ট এবং পরবর্তী দিনের প্রজেকশনের লাইভ অবস্থা</p></div><span class="dash-live" id="taskMonitorDate"><i></i> Live</span></div><div class="task-monitor-grid" id="taskMonitorCards"><button type="button" class="task-kpi task-kpi-report" data-task-monitor="dailyReport"><span class="task-kpi-icon">▤</span><span class="task-kpi-label">Daily Report</span><strong class="task-kpi-value" id="dailyReportTaskCount">0/0</strong><span class="task-kpi-foot">অফিসার জমা দিয়েছে</span><span class="task-kpi-arrow">↗</span></button><button type="button" class="task-kpi task-kpi-daily" data-task-monitor="dailyProjection"><span class="task-kpi-icon">▥</span><span class="task-kpi-label">Daily Projection</span><strong class="task-kpi-value" id="dailyProjectionTaskCount">0/0</strong><span class="task-kpi-foot">অফিসার জমা দিয়েছে</span><span class="task-kpi-arrow">↗</span></button><button type="button" class="task-kpi task-kpi-monthly" data-task-monitor="monthlyProjection"><span class="task-kpi-icon">▦</span><span class="task-kpi-label">Monthly Projection</span><strong class="task-kpi-value" id="monthlyTaskCount">0/0</strong><span class="task-kpi-foot">অফিসার জমা দিয়েছে</span><span class="task-kpi-arrow">↗</span></button><div class="task-kpi task-kpi-officers" aria-live="polite"><span class="task-kpi-icon">♙</span><span class="task-kpi-label">Approved Officers</span><strong class="task-kpi-value" id="approvedOfficerCount">0</strong><span class="task-kpi-foot">অনুমোদিত অফিসার</span></div></div><div id="taskMonitorDetails" class="hidden"></div></section>
 <section class="dash-section dash-section-visits"><div class="dash-section-heading"><div><span class="dash-kicker">FOLLOW-UP</span><h2>Customer Visit Reminders</h2><p>আজকের, বকেয়া ও আসন্ন ভিজিট</p></div><span class="dash-section-icon">◷</span></div><div id="dashboardVisitReminders"></div></section><section class="dash-section dash-section-overview"><div class="dash-section-heading"><div><span class="dash-kicker">BUSINESS SNAPSHOT</span><h2>Market Overview</h2><p>আপনার CRM-এর গুরুত্বপূর্ণ সারসংক্ষেপ</p></div><span class="dash-section-icon">▥</span></div><div class="cards dashboard-metric-grid"><div class="card metric-card metric-blue"><span class="metric-symbol">▤</span><div class="metric clickable" id="mCustomers" title="সব সার্ভে রেকর্ড দেখুন">0</div><div class="label">Customer Surveys</div></div><div class="card metric-card metric-purple"><span class="metric-symbol">▧</span><div class="metric" id="mSurveys">0</div><div class="label">Legacy Survey Records</div></div><div class="card metric-card metric-green"><span class="metric-symbol">▦</span><div class="metric clickable" id="mVisits" title="সব Visit রেকর্ড দেখুন">0</div><div class="label">Visit Records</div></div><div class="card metric-card metric-orange"><span class="metric-symbol">৳</span><div class="metric clickable" id="mHighVolume" title="৩০ লাখ টাকার বেশি ব্যবসায়িক ভলিউমের গ্রাহক দেখুন">0</div><div class="label">Business Volume Over ৳30 Lakh</div></div></div></section><section class="dash-section dash-section-leads"><div class="dash-section-heading"><div><span class="dash-kicker">SALES PIPELINE</span><h2>Lead Status Overview</h2><p>প্রতিটি স্ট্যাটাসে ক্লিক করে সংশ্লিষ্ট গ্রাহকের তালিকা দেখুন</p></div><button type="button" class="secondary lead-clear-filter" id="clearLeadFilter">সব Lead দেখুন</button></div><div class="lead-status-grid" id="leadStatusCards"></div></section><div class="dashboard-lower-grid"><section class="dash-section dash-section-performance"><div class="dash-section-heading"><div><span class="dash-kicker">TEAM RESULTS</span><h2>Performance Overview</h2><p>টিমের কাজের অগ্রগতি ও পারফরম্যান্স</p></div><span class="dash-section-icon">↗</span></div><div id="performance"></div></section><section class="dash-section dash-section-recent"><div class="dash-section-heading"><div><span class="dash-kicker">LATEST UPDATES</span><h2>Recent Activity</h2><p>সাম্প্রতিক কার্যক্রমের তালিকা</p></div><span class="dash-section-icon">◷</span></div><div id="recent"></div></section></div></section>
 <section id="customerRecords" class="hidden">
@@ -679,13 +781,21 @@ $('generateVisitMonthReport').onclick=renderVisitMonthReport;
 $('visitReportStart').value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);$('visitReportEnd').value=today();
 $('visitMonthCsv').onclick=()=>{const customers=visitMonthCustomerRows();const fields=[['Customer / Business',x=>x.customer],['Total Visit Count',x=>x.visitCount],['Completed Visit Count',x=>x.completedVisitCount],['Last Visit Date',x=>x.lastVisitDate],['All Visit Dates / Status',x=>x.visitDates],...(isAdmin?[['Officer',x=>x.visits.map(v=>v.officerName||'').filter(Boolean).join(', ')]]:[])];downloadStyledExcel(customers,fields,'Customer_Visit_Report_'+$('visitReportStart').value+'_to_'+$('visitReportEnd').value+'.xlsx')};
 $('visitMonthPrint').onclick=()=>{const rows=visitMonthRows(),customers=visitMonthCustomerRows();if(!rows.length)return;const w=window.open('','_blank');if(!w)return alert('Popup allow করে আবার চেষ্টা করুন।');w.document.write(`<html><head><title>Monthly Customer Visit Report</title><style>body{font-family:Arial,sans-serif;padding:20px}table{border-collapse:collapse;width:100%;font-size:11px}td,th{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}
-</style></head><body><h2>My Market CRM — Monthly Customer Visit Report</h2><p>Date Range: ${esc($('visitReportStart').value)} to ${esc($('visitReportEnd').value)} | Completed Visits: ${rows.filter(x=>x.status==='Completed').length}</p><table><thead><tr><th>Customer / Business</th><th>Total Visit Count</th><th>Completed Visit Count</th><th>Last Visit Date</th><th>All Visit Dates / Status</th>${isAdmin?'<th>Officer</th>':''}</tr></thead><tbody>${customers.map(c=>`<tr><td>${esc(c.customer)}</td><td>${c.visitCount}</td><td>${c.completedVisitCount}</td><td>${esc(c.lastVisitDate)}</td><td>${esc(c.visitDates)}</td>${isAdmin?`<td>${esc(c.visits.map(v=>v.officerName||'').filter(Boolean).join(', '))}</td>`:''}</tr>`).join('')}</tbody></table></body></html>`);w.document.close();w.print()};
+</style></head><body><h2>My Market CRM — Monthly Customer Visit Report</h2><p>Date Range: ${esc($('visitReportStart').value)} to ${esc($('visitReportEnd').value)} | Completed Visits: ${rows.filter(x=>x.status==='Completed').length}</p><table><thead><tr><th>Customer / Business</th><th>Total Visit Count</th><th>Completed Visit Count</th><th>Last Visit Date</th><th>All Visit Dates / Status</th>${isAdmin?'<th>Officer</th>':''}</tr></thead><tbody>${customers.map(c=>`<tr><td>${esc(c.customer)}</td><td>${c.visitCount}</td><td>${c.completedVisitCount}</td><td>${esc(c.lastVisitDate)}</td><td>${esc(c.visitDates)}</td>${isAdmin?`<td>${esc(c.visits.map(v=>v.officerName||'').filter(Boolean).join(', '))}</td>`:''}</tr>`).join('')}</tbody></table>
+<script>
+(function(){
+ const node=document.getElementById('smeRefDate');
+ if(node){try{node.textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());}catch(e){node.textContent='Today';}}
+})();
+</script>
+
+</body></html>`);w.document.close();w.print()};
 
 function csv(col){let arr=records[col];if(!arr.length)return alert('No data');let keys=[...new Set(arr.flatMap(x=>Object.keys(x)))],text='\ufeff'+[keys.join(','),...arr.map(x=>keys.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='CRM_V3_'+col+'_'+today()+'.csv';a.click();URL.revokeObjectURL(u)}$('exportCustomers').onclick=()=>csv('customers');$('exportSurveys').onclick=()=>csv('surveys');$('exportVisits').onclick=()=>csv('visits');$('exportOfficers').onclick=()=>{let keys=['name','employeeId','designation','jobGrade','unitName','areaName','territory','region','branch','mobile','email','status'];let t='\ufeff'+[keys.join(','),...officers.map(o=>keys.map(k=>'"'+String(o[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='CRM_V3_Officers.csv';a.click();URL.revokeObjectURL(u)};
 async function changeCurrentPassword(){let p=prompt('নতুন Password দিন (কমপক্ষে ৮ অক্ষর):');if(!p)return;if(p.length<8)return alert('৮ অক্ষরের কম হবে না।');try{await updatePassword(currentUser,p);await updateDoc(doc(db,'users',currentUser.uid),{passwordChangedAt:serverTimestamp()});alert('Password পরিবর্তন হয়েছে।')}catch(e){alert('নিরাপত্তার কারণে আবার Login করে চেষ্টা করুন: '+errorText(e))}}
 $('pendingLogout').onclick=()=>signOut(auth);$('suspendedLogout').onclick=()=>signOut(auth);$('pendingRefresh').onclick=()=>location.reload();$('clearCustomer').onclick=clearCustomerForm;$('cSearch').oninput=renderCustomers;
 // Master data: Bank list supplied by the user. Location cascade is wired to a master list below.
-const BANK_NAMES=['Sonali Bank PLC','Janata Bank PLC','Agrani Bank PLC','Rupali Bank PLC','BASIC Bank Limited','Bangladesh Development Bank PLC (BDBL)','BRAC Bank PLC','Eastern Bank PLC','Dutch-Bangla Bank PLC','City Bank PLC','United Commercial Bank PLC (UCB)','Prime Bank PLC','Mutual Trust Bank PLC (MTB)','Dhaka Bank PLC','NCC Bank PLC','Mercantile Bank PLC','One Bank PLC','Pubali Bank PLC','Uttara Bank PLC','National Bank PLC','IFIC Bank PLC','AB Bank PLC','Bank Asia PLC','Premier Bank PLC','Trust Bank PLC','Jamuna Bank PLC','South Bangla Agriculture & Commerce (SBAC) Bank PLC','Meghna Bank PLC','Midland Bank PLC','Modhumoti Bank PLC','NRB Bank PLC','NRBC Bank PLC','Bengal Commercial Bank PLC','Citizens Bank PLC','Padma Bank PLC','Community Bank Bangladesh PLC','Islami Bank Bangladesh PLC','Al-Arafah Islami Bank PLC','EXIM Bank PLC','First Security Islami Bank PLC','Shahjalal Islami Bank PLC','Social Islami Bank PLC (SIBL)','Global Islami Bank PLC','Union Bank PLC','ICB Islamic Bank Limited','Standard Chartered Bank','State Bank of India (SBI)','Citi Bank N.A.','Commercial Bank of Ceylon PLC','Habib Bank Limited (HBL)','HSBC (The Hongkong and Shanghai Banking Corporation)','National Bank of Pakistan (NBP)','Woori Bank','Bank Alfalah Limited','Bangladesh Krishi Bank','Rajshahi Krishi Unnayan Bank (RAKUB)','Ansar VDP Unnayan Bank','Probashi Kallyan Bank','Palli Sanchay Bank','Karmasangsthan Bank'];
+const BANK_NAMES=['Sonali Bank PLC','Janata Bank PLC','Agrani Bank PLC','Rupali Bank PLC','BASIC Bank Limited','Bangladesh Development Bank PLC (BDBL)',' PLC','Eastern Bank PLC','Dutch-Bangla Bank PLC','City Bank PLC','United Commercial Bank PLC (UCB)','Prime Bank PLC','Mutual Trust Bank PLC (MTB)','Dhaka Bank PLC','NCC Bank PLC','Mercantile Bank PLC','One Bank PLC','Pubali Bank PLC','Uttara Bank PLC','National Bank PLC','IFIC Bank PLC','AB Bank PLC','Bank Asia PLC','Premier Bank PLC','Trust Bank PLC','Jamuna Bank PLC','South Bangla Agriculture & Commerce (SBAC) Bank PLC','Meghna Bank PLC','Midland Bank PLC','Modhumoti Bank PLC','NRB Bank PLC','NRBC Bank PLC','Bengal Commercial Bank PLC','Citizens Bank PLC','Padma Bank PLC','Community Bank Bangladesh PLC','Islami Bank Bangladesh PLC','Al-Arafah Islami Bank PLC','EXIM Bank PLC','First Security Islami Bank PLC','Shahjalal Islami Bank PLC','Social Islami Bank PLC (SIBL)','Global Islami Bank PLC','Union Bank PLC','ICB Islamic Bank Limited','Standard Chartered Bank','State Bank of India (SBI)','Citi Bank N.A.','Commercial Bank of Ceylon PLC','Habib Bank Limited (HBL)','HSBC (The Hongkong and Shanghai Banking Corporation)','National Bank of Pakistan (NBP)','Woori Bank','Bank Alfalah Limited','Bangladesh Krishi Bank','Rajshahi Krishi Unnayan Bank (RAKUB)','Ansar VDP Unnayan Bank','Probashi Kallyan Bank','Palli Sanchay Bank','Karmasangsthan Bank'];
 // The 538-row user-provided location master is represented by this structured array.
 // Populate LOCATION_ROWS with the exact rows supplied in the conversation before deployment if the list is not present in this source snapshot.
 let LOCATION_ROWS=[];
