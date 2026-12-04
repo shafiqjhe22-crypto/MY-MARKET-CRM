@@ -26,7 +26,6 @@ service cloud.firestore {
     function canWriteOwnRecord() {
       return isApproved() && request.resource.data.ownerId == request.auth.uid;
     }
-
     match /users/{uid} {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.uid == uid
