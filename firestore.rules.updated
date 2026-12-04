@@ -42,6 +42,44 @@ service cloud.firestore {
         && request.resource.data.ownerId == request.auth.uid;
     }
 
+    function myRole() { return myProfile().role; }
+    function isAssignedReviewer() {
+      return isApproved()
+        && resource.data.currentReviewerUid == request.auth.uid
+        && resource.data.currentReviewerRole == myRole()
+        && myRole() in ['businessDevelopmentManager','territoryManager','regionalHead'];
+    }
+    function validWorkflowTransition() {
+      return isAssignedReviewer()
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.type == resource.data.type
+        && request.resource.data.originalData == resource.data.originalData
+        && request.resource.data.revisionHistory.size() == resource.data.revisionHistory.size() + 1
+        && request.resource.data.lastReviewedBy == request.auth.uid
+        && request.resource.data.lastReviewedRole == myRole()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'revisionHistory','updatedAt','lastReviewedBy','lastReviewedRole',
+          'revisedData','workflowStatus','currentReviewerUid','currentReviewerRole',
+          'finalizedBy','finalizedAt',
+          'newLoanCount','newLoanAmount','repeatLoanCount','repeatLoanAmount','totalLoanFiles','totalLoanAmount','netDisbursement','monthlyCollection','approxGrowth','above20LakhFiles','specialProducts','fdCount','fdAmount','dpsCount','dpsAmount','parAccountCount','parAmount','remarks',
+          'zeroDpdDueAmount','totalCollection','totalPending','submissionCount','submissionAmount','opsCount','opsAmount','disbursementCount','disbursementAmount','fdrCount','fdrAmount','asthaOnboarding','parFileCount','parAmount','date','month'
+        ])
+        && (
+          (myRole() == 'businessDevelopmentManager'
+            && resource.data.currentReviewerRole == 'businessDevelopmentManager'
+            && request.resource.data.workflowStatus == 'submitted_to_tm'
+            && request.resource.data.currentReviewerUid == myProfile().territoryManagerId
+            && request.resource.data.currentReviewerRole == 'territoryManager')
+          || (myRole() == 'territoryManager'
+            && request.resource.data.workflowStatus == 'submitted_to_regional_head'
+            && request.resource.data.currentReviewerUid == myProfile().regionalHeadId
+            && request.resource.data.currentReviewerRole == 'regionalHead')
+          || (myRole() == 'regionalHead'
+            && request.resource.data.workflowStatus == 'finalized'
+            && request.resource.data.currentReviewerUid == '')
+        );
+    }
+
     // User profiles: self-registration is always pending and cannot self-assign a privileged role.
     match /users/{uid} {
       allow create: if signedIn()
@@ -137,12 +175,16 @@ service cloud.firestore {
       allow list: if canReadRecord();
       allow create: if isAdmin() || (canCreateOwnRecord()
         && request.resource.data.type in ['monthlyProjection', 'dailyReport', 'dailyProjection']);
-      // Team managers have read-only access to subordinate reports.
-      allow update: if isAdmin() || (isApproved()
-        && resource.data.ownerId == request.auth.uid
-        && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.type in ['monthlyProjection', 'dailyReport', 'dailyProjection']);
-      allow delete: if isAdmin() || (isApproved() && resource.data.ownerId == request.auth.uid);
+      // Officer can update own draft only before it enters review. Managers can
+      // append one revision and move the report only when it is assigned to them.
+      allow update: if isAdmin()
+        || (isApproved() && resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == request.auth.uid
+          && !(resource.data.workflowStatus in ['submitted_to_bdm','submitted_to_tm','submitted_to_regional_head','finalized']))
+        || validWorkflowTransition();
+      // Once submitted, the original report cannot be deleted by its owner.
+      allow delete: if isAdmin() || (isApproved() && resource.data.ownerId == request.auth.uid
+        && !(resource.data.workflowStatus in ['submitted_to_bdm','submitted_to_tm','submitted_to_regional_head','finalized']));
     }
 
     // Deny all collections not explicitly listed above.
