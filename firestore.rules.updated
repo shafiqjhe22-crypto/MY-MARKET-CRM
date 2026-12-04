@@ -1,33 +1,51 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function isAdmin() {
-      return signedIn() && request.auth.token.email != null
+      return signedIn()
+        && request.auth.token.email != null
         && request.auth.token.email.lower() == 'shafiq.jhe22@gmail.com';
     }
-    function userDoc() {
+
+    function hasProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function myProfile() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
-    function hasUserDoc() {
-      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
-    }
+
     function isApproved() {
-      return isAdmin() || (hasUserDoc() && userDoc().status == 'approved');
+      return isAdmin() || (hasProfile() && myProfile().status == 'approved');
     }
+
     function canReadRecord() {
       return isAdmin() || (isApproved() && (
-        resource.data.ownerId == request.auth.uid ||
-        (userDoc().role == 'businessDevelopmentManager' && resource.data.bdmId == request.auth.uid) ||
-        (userDoc().role == 'territoryManager' && resource.data.territoryManagerId == request.auth.uid) ||
-        (userDoc().role == 'regionalHead' && resource.data.regionalHeadId == request.auth.uid)
+        resource.data.ownerId == request.auth.uid
+        || (myProfile().role == 'businessDevelopmentManager'
+            && resource.data.bdmId == request.auth.uid)
+        || (myProfile().role == 'territoryManager'
+            && resource.data.territoryManagerId == request.auth.uid)
+        || (myProfile().role == 'regionalHead'
+            && resource.data.regionalHeadId == request.auth.uid)
       ));
     }
-    function canWriteOwnRecord() {
-      return isApproved() && request.resource.data.ownerId == request.auth.uid;
+
+    function canCreateOwnRecord() {
+      return isApproved()
+        && request.resource.data.ownerId == request.auth.uid;
     }
+
+    // User profiles: self-registration is always pending and cannot self-assign a privileged role.
     match /users/{uid} {
-      allow create: if signedIn() && request.auth.uid == uid
+      allow create: if signedIn()
+        && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.role == 'officer'
         && request.resource.data.status == 'pending'
@@ -38,60 +56,98 @@ service cloud.firestore {
         && request.resource.data.branch is string
         && request.resource.data.mobile is string
         && request.resource.data.keys().hasOnly([
-          'uid','name','employeeId','designation','branch','mobile','email',
-          'jobGrade','unitName','areaName','territory','region','role','status',
-          'createdAt','passwordChangedAt'
-        ]);
-      allow create: if signedIn() && request.auth.uid == uid && isAdmin()
+          'uid', 'name', 'employeeId', 'designation', 'branch', 'mobile', 'email',
+          'jobGrade', 'unitName', 'areaName', 'territory', 'region',
+          'role', 'status', 'createdAt', 'passwordChangedAt'
+        ])
+        && (!('jobGrade' in request.resource.data) || request.resource.data.jobGrade is string)
+        && (!('unitName' in request.resource.data) || request.resource.data.unitName is string)
+        && (!('areaName' in request.resource.data) || request.resource.data.areaName is string)
+        && (!('territory' in request.resource.data) || request.resource.data.territory is string)
+        && (!('region' in request.resource.data) || request.resource.data.region is string);
+
+      // Admin's first profile document.
+      allow create: if isAdmin()
+        && request.auth.uid == uid
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.role == 'admin' && request.resource.data.status == 'approved';
+        && request.resource.data.role == 'admin'
+        && request.resource.data.status == 'approved';
+
+      // A user can fetch their own profile. Admin can fetch any profile.
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list: if isAdmin() || (isApproved() && userDoc().role == 'businessDevelopmentManager' && resource.data.bdmId == request.auth.uid && resource.data.status == 'approved');
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passwordChangedAt'])
-        && request.resource.data.passwordChangedAt is timestamp);
+
+      // Admin can list all profiles; managers can list only their mapped team.
+      // The client query must include the matching equality filter.
+      allow list: if isAdmin()
+        || (isApproved() && myProfile().role == 'businessDevelopmentManager'
+            && resource.data.bdmId == request.auth.uid)
+        || (isApproved() && myProfile().role == 'territoryManager'
+            && resource.data.territoryManagerId == request.auth.uid)
+        || (isApproved() && myProfile().role == 'regionalHead'
+            && resource.data.regionalHeadId == request.auth.uid);
+
+      // Only Admin can approve, suspend, set roles, or change reporting assignments.
+      // Users may only update their password-change timestamp.
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passwordChangedAt'])
+            && request.resource.data.passwordChangedAt is timestamp);
+
       allow delete: if isAdmin();
     }
 
+    // Employee master is readable after Firebase Authentication sign-up so that
+    // the newly registered employee can verify their Employee ID and official email.
     match /employeeMaster/{employeeId} {
-      allow read: if signedIn();
+      allow get: if signedIn();
+      allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
     match /customers/{recordId} {
       allow read: if canReadRecord();
-      allow create: if canWriteOwnRecord() && request.resource.data.officerName is string;
-      allow update: if canReadRecord() && (isAdmin() ||
-        (resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId));
-      allow delete: if canReadRecord() && (isAdmin() || resource.data.ownerId == request.auth.uid);
-    }
-    match /surveys/{recordId} {
-      allow read: if canReadRecord();
-      allow create: if canWriteOwnRecord() && request.resource.data.officerName is string;
-      allow update: if canReadRecord() && (isAdmin() ||
-        (resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId));
-      allow delete: if canReadRecord() && (isAdmin() || resource.data.ownerId == request.auth.uid);
-    }
-    match /visits/{recordId} {
-      allow read: if canReadRecord();
-      allow create: if canWriteOwnRecord() && request.resource.data.officerName is string;
-      allow update: if canReadRecord() && (isAdmin() ||
-        (resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId));
-      allow delete: if canReadRecord() && (isAdmin() || resource.data.ownerId == request.auth.uid);
-    }
-    match /dailyTasks/{taskId} {
-      allow get: if isAdmin() || (isApproved() && (resource == null ||
-        resource.data.ownerId == request.auth.uid ||
-        (userDoc().role == 'businessDevelopmentManager' && resource.data.bdmId == request.auth.uid) ||
-        (userDoc().role == 'territoryManager' && resource.data.territoryManagerId == request.auth.uid) ||
-        (userDoc().role == 'regionalHead' && resource.data.regionalHeadId == request.auth.uid)));
-      allow list: if canReadRecord();
-      allow create: if isAdmin() || (canWriteOwnRecord() && request.resource.data.type in ['monthlyProjection','dailyReport','dailyProjection']);
-      allow update: if isAdmin() || (isApproved() && resource.data.ownerId == request.auth.uid
-        && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.type in ['monthlyProjection','dailyReport','dailyProjection']);
+      allow create: if canCreateOwnRecord() && request.resource.data.officerName is string;
+      allow update: if isAdmin() || (isApproved()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId);
       allow delete: if isAdmin() || (isApproved() && resource.data.ownerId == request.auth.uid);
     }
-    match /{document=**} { allow read, write: if false; }
+
+    match /surveys/{recordId} {
+      allow read: if canReadRecord();
+      allow create: if canCreateOwnRecord() && request.resource.data.officerName is string;
+      allow update: if isAdmin() || (isApproved()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId);
+      allow delete: if isAdmin() || (isApproved() && resource.data.ownerId == request.auth.uid);
+    }
+
+    match /visits/{recordId} {
+      allow read: if canReadRecord();
+      allow create: if canCreateOwnRecord() && request.resource.data.officerName is string;
+      allow update: if isAdmin() || (isApproved()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId);
+      allow delete: if isAdmin() || (isApproved() && resource.data.ownerId == request.auth.uid);
+    }
+
+    match /dailyTasks/{taskId} {
+      // Allows a signed-in approved user to check a not-yet-created document ID.
+      allow get: if isAdmin() || (resource == null && isApproved()) || canReadRecord();
+      allow list: if canReadRecord();
+      allow create: if isAdmin() || (canCreateOwnRecord()
+        && request.resource.data.type in ['monthlyProjection', 'dailyReport', 'dailyProjection']);
+      // Team managers have read-only access to subordinate reports.
+      allow update: if isAdmin() || (isApproved()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.type in ['monthlyProjection', 'dailyReport', 'dailyProjection']);
+      allow delete: if isAdmin() || (isApproved() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // Deny all collections not explicitly listed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }
