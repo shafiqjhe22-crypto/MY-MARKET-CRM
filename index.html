@@ -266,6 +266,23 @@ body.bdm-view #dailyTasks #dailyTaskReportsPage{display:block!important}
 
 body.bdm-view #customers>.panel:first-child{display:none!important}
 body.bdm-view #customerRecords #addCustomerFromRecords{display:none!important}
+
+/* Professional BDM monitoring dashboard */
+.bdm-unit-section{background:linear-gradient(145deg,#ffffff 0%,#f4f8ff 100%);border:1px solid #dbe5f2!important;border-radius:22px!important;padding:20px!important;box-shadow:0 12px 30px rgba(25,55,95,.08)!important}
+.bdm-unit-section h3{font-size:19px;font-weight:800;color:#183b63}
+.bdm-monitor-card{position:relative;overflow:hidden;min-height:150px!important;border:0!important;border-radius:18px!important;padding:19px!important;color:#fff!important;box-shadow:0 10px 22px rgba(15,35,65,.16)!important;transition:transform .2s ease,box-shadow .2s ease!important}
+.bdm-monitor-card:before{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-38px;top:-48px;background:rgba(255,255,255,.15)}
+.bdm-monitor-card:after{content:"";position:absolute;width:76px;height:76px;border-radius:50%;right:35px;bottom:-48px;background:rgba(255,255,255,.10)}
+.bdm-monitor-card:hover{transform:translateY(-4px);box-shadow:0 15px 28px rgba(15,35,65,.22)!important}
+.bdm-monitor-card .label,.bdm-monitor-card .muted{color:rgba(255,255,255,.9)!important;position:relative;z-index:1}
+.bdm-monitor-card .metric{color:#fff!important;font-size:34px!important;font-weight:850;position:relative;z-index:1}
+.bdm-monitor-card .label{font-size:13px;font-weight:800;letter-spacing:.3px}
+.bdm-survey-card{background:linear-gradient(135deg,#075985,#0ea5e9)!important}
+.bdm-daily-report-card{background:linear-gradient(135deg,#065f46,#10b981)!important}
+.bdm-daily-projection-card{background:linear-gradient(135deg,#92400e,#f59e0b)!important}
+.bdm-monthly-projection-card{background:linear-gradient(135deg,#5b21b6,#8b5cf6)!important}
+@media(max-width:650px){.bdm-unit-section{padding:14px!important}.bdm-monitor-card{min-height:132px!important;padding:15px!important}.bdm-monitor-card .metric{font-size:29px!important}}
+
 </style></head><body>
 <header><div class="head"><button type="button" class="secondary hidden" id="backBtn" aria-label="Go back" title="Back">←</button><div class="brand-block"><h1>SME Daily Tasks</h1><p>Cloud-based • Multi-officer • Bangla / English data</p></div><div id="headerUser" class="muted" style="color:white;text-align:right"></div></div></header>
 <main class="wrap">
@@ -571,7 +588,7 @@ $('forgotBtn').onclick=async()=>{if(!configured)return;let email=$('loginEmail')
 function errorText(e){return ({'auth/email-already-in-use':'এই Email দিয়ে আগে রেজিস্ট্রেশন হয়েছে।','auth/invalid-credential':'Email অথবা Password ভুল।','auth/weak-password':'Password কমপক্ষে ৮ অক্ষরের দিন।','auth/invalid-email':'সঠিক Email দিন।','auth/network-request-failed':'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।','auth/operation-not-allowed':'Firebase Console-এ Email/Password Sign-in চালু করুন।','permission-denied':'Firestore Rules অনুমতি দেয়নি। Rules ঠিকভাবে Publish হয়েছে কি না দেখুন।'})[e.code]||e.message||'একটি সমস্যা হয়েছে।'}
 function configureRoleUI(){
  const isBDM=profile?.role==='businessDevelopmentManager';
- document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const allowed=isAdmin||!isBDM||['dashboard','customers','reports','dailyTasks','profile'].includes(b.dataset.tab);b.classList.toggle('hidden',!allowed)});
+ document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const allowed=b.dataset.tab==='admin'?isAdmin:(isAdmin||!isBDM||['dashboard','customers','reports','dailyTasks','profile'].includes(b.dataset.tab));b.classList.toggle('hidden',!allowed);b.setAttribute('aria-hidden',String(!allowed));b.disabled=!allowed;});
  if(isBDM){
   const dailyBtn=document.querySelector('#tabs [data-tab="dailyTasks"] .navlabel');if(dailyBtn)dailyBtn.textContent='Daily Reports';
   const surveyBtn=document.querySelector('#tabs [data-tab="customers"] .navlabel');if(surveyBtn)surveyBtn.textContent='Team Survey';
@@ -931,7 +948,7 @@ function renderBdmUnitDashboard(){
  const units=[...new Set(roster.map(o=>String(o.unitName||o.branch||'Unassigned Unit').trim()||'Unassigned Unit'))].sort((a,b)=>a.localeCompare(b));
  const customers=[...(records.customers||[]),...(records.surveys||[])],tasks=records.dailyTasks||[],month=monthToday(),day=today(),next=nextDate();
  const metric=(type,period,members)=>{const submitted=new Set(tasks.filter(x=>x.type===type&&members.some(o=>o.id===x.ownerId)&&(type==='monthlyProjection'?String(x.month||x.period||'').slice(0,7)===period:taskPeriodLabel(x)===period)).map(x=>x.ownerId));return {done:submitted.size,total:members.length,missing:Math.max(0,members.length-submitted.size)}};
- $('bdmUnitTiles').innerHTML=units.length?units.map((unit,i)=>{const members=roster.filter(o=>(o.unitName||o.branch||'Unassigned Unit')===unit),ids=new Set(members.map(o=>o.id)),surveyCount=customers.filter(x=>ids.has(x.ownerId)).length;const dr=metric('dailyReport',day,members),dp=metric('dailyProjection',next,members),mp=metric('monthlyProjection',month,members);return `<section class="panel" style="margin:12px 0;border:1px solid var(--line,#dce3ec)"><div class="topline"><div><div class="label">Unit ${i+1}</div><h3 style="margin:4px 0">${esc(unit)}</h3><div class="muted">Team Members: ${members.length}</div></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px"><button type="button" class="card" style="text-align:left;cursor:pointer" data-bdm-unit="${esc(unit)}" data-bdm-type="survey"><div class="label">Survey</div><div class="metric">${surveyCount}</div><div class="muted">Total Customer Surveys</div><div class="muted">অফিসারভিত্তিক সার্ভে দেখতে ক্লিক করুন</div></button><button type="button" class="card" style="text-align:left;cursor:pointer" data-bdm-unit="${esc(unit)}" data-bdm-type="dailyReport"><div class="label">Daily Report</div><div class="metric">${dr.done}/${dr.total}</div><div class="muted">দিয়েছেন: ${dr.done} জন • দেননি: ${dr.missing} জন</div></button><button type="button" class="card" style="text-align:left;cursor:pointer" data-bdm-unit="${esc(unit)}" data-bdm-type="dailyProjection"><div class="label">Daily Projection</div><div class="metric">${dp.done}/${dp.total}</div><div class="muted">দিয়েছেন: ${dp.done} জন • দেননি: ${dp.missing} জন</div></button><button type="button" class="card" style="text-align:left;cursor:pointer" data-bdm-unit="${esc(unit)}" data-bdm-type="monthlyProjection"><div class="label">Monthly Projection</div><div class="metric">${mp.done}/${mp.total}</div><div class="muted">দিয়েছেন: ${mp.done} জন • দেননি: ${mp.missing} জন</div></button></div></section>`}).join(''):'<p class="muted">এই BDM-এর অধীনে কোনো Unit/Officer পাওয়া যায়নি। Admin-এর BDM Assignment এবং Officer-এর Unit mapping যাচাই করুন।</p>';
+ $('bdmUnitTiles').innerHTML=units.length?units.map((unit,i)=>{const members=roster.filter(o=>(o.unitName||o.branch||'Unassigned Unit')===unit),ids=new Set(members.map(o=>o.id)),surveyCount=customers.filter(x=>ids.has(x.ownerId)).length;const dr=metric('dailyReport',day,members),dp=metric('dailyProjection',next,members),mp=metric('monthlyProjection',month,members);return `<section class="panel bdm-unit-section" style="margin:12px 0"><div class="topline"><div><div class="label">Unit ${i+1}</div><h3 style="margin:4px 0">${esc(unit)}</h3><div class="muted">Team Members: ${members.length}</div></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px"><button type="button" class="card bdm-monitor-card bdm-survey-card" style="text-align:left;cursor:pointer" data-bdm-unit="${esc(unit)}" data-bdm-type="survey"><div class="label">Survey</div><div class="metric">${surveyCount}</div><div class="muted">Total Customer Surveys</div><div class="muted">অফিসারভিত্তিক সার্ভে দেখতে ক্লিক করুন</div></button><button type="button" class="card bdm-monitor-card bdm-daily-report-card" style="text-align:left;cursor:pointer" data-bdm-unit="${esc(unit)}" data-bdm-type="dailyReport"><div class="label">Daily Report</div><div class="metric">${dr.done}/${dr.total}</div><div class="muted">দিয়েছেন: ${dr.done} জন • দেননি: ${dr.missing} জন</div></button><button type="button" class="card bdm-monitor-card bdm-daily-projection-card" style="text-align:left;cursor:pointer" data-bdm-unit="${esc(unit)}" data-bdm-type="dailyProjection"><div class="label">Daily Projection</div><div class="metric">${dp.done}/${dp.total}</div><div class="muted">দিয়েছেন: ${dp.done} জন • দেননি: ${dp.missing} জন</div></button><button type="button" class="card bdm-monitor-card bdm-monthly-projection-card" style="text-align:left;cursor:pointer" data-bdm-unit="${esc(unit)}" data-bdm-type="monthlyProjection"><div class="label">Monthly Projection</div><div class="metric">${mp.done}/${mp.total}</div><div class="muted">দিয়েছেন: ${mp.done} জন • দেননি: ${mp.missing} জন</div></button></div></section>`}).join(''):'<p class="muted">এই BDM-এর অধীনে কোনো Unit/Officer পাওয়া যায়নি। Admin-এর BDM Assignment এবং Officer-এর Unit mapping যাচাই করুন।</p>';
  $('bdmUnitTiles').querySelectorAll('[data-bdm-unit]').forEach(btn=>btn.addEventListener('click',()=>renderBdmUnitDetails(btn.dataset.bdmUnit,btn.dataset.bdmType)));
 }
 function renderBdmUnitDetails(unit,type='survey'){
@@ -960,6 +977,7 @@ const APP_TABS=['dashboard','customerRecords','customers','visits','dailyTasks',
 let tabHistory=['dashboard'];
 function openTab(tab, options={}){
   if(!APP_TABS.includes(tab)) return;
+  if(tab==='admin'&&!isAdmin){console.warn('Blocked non-admin access to Admin tab.');return;}
   const current=APP_TABS.find(x=>!$(x).classList.contains('hidden')) || 'dashboard';
   if(!options.fromBack && current!==tab){
     tabHistory.push(current);
