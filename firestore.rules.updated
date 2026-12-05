@@ -181,10 +181,65 @@ service cloud.firestore {
         || (isApproved() && resource.data.ownerId == request.auth.uid
           && request.resource.data.ownerId == request.auth.uid
           && !(resource.data.workflowStatus in ['submitted_to_bdm','submitted_to_tm','submitted_to_regional_head','finalized']))
-        || validWorkflowTransition();
+        ; // Manager edits are performed only in reportBatches consolidated tables.
       // Once submitted, the original report cannot be deleted by its owner.
       allow delete: if isAdmin() || (isApproved() && resource.data.ownerId == request.auth.uid
         && !(resource.data.workflowStatus in ['submitted_to_bdm','submitted_to_tm','submitted_to_regional_head','finalized']));
+    }
+
+
+    // Consolidated manager report batches. Original dailyTasks documents remain immutable snapshots.
+    match /reportBatches/{batchId} {
+      function reviewerRole() { return myProfile().role; }
+      function assignedBatchReviewer() {
+        return isApproved()
+          && resource.data.currentReviewerUid == request.auth.uid
+          && resource.data.currentReviewerRole == reviewerRole()
+          && reviewerRole() in ['businessDevelopmentManager','territoryManager','regionalHead'];
+      }
+      allow get: if isAdmin() || (isApproved() && (
+        resource.data.createdByUid == request.auth.uid
+        || resource.data.currentReviewerUid == request.auth.uid));
+      allow list: if isAdmin() || (isApproved() && (
+        resource.data.createdByUid == request.auth.uid
+        || resource.data.currentReviewerUid == request.auth.uid));
+      allow create: if isAdmin() || (isApproved()
+        && myProfile().role in ['businessDevelopmentManager','territoryManager','regionalHead']
+        && request.resource.data.createdByUid == request.auth.uid
+        && request.resource.data.createdByRole == myProfile().role
+        && request.resource.data.currentReviewerUid == request.auth.uid
+        && request.resource.data.currentReviewerRole == myProfile().role
+        && ((myProfile().role == 'businessDevelopmentManager' && request.resource.data.status == 'pending_bdm')
+          || (myProfile().role == 'territoryManager' && request.resource.data.status == 'pending_tm')
+          || (myProfile().role == 'regionalHead' && request.resource.data.status == 'pending_regional_head'))
+        && request.resource.data.originalRows is list
+        && request.resource.data.rows is list
+        && request.resource.data.reportType in ['dailyReport','dailyProjection','monthlyProjection']);
+      allow update: if isAdmin() || (assignedBatchReviewer()
+        && request.resource.data.createdByUid == resource.data.createdByUid
+        && request.resource.data.originalRows == resource.data.originalRows
+        && request.resource.data.reportType == resource.data.reportType
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'rows','revisionHistory','updatedAt','lastReviewedBy','lastReviewedRole',
+          'status','currentReviewerUid','currentReviewerRole','finalizedBy','finalizedAt'
+        ])
+        && request.resource.data.revisionHistory.size() == resource.data.revisionHistory.size() + 1
+        && request.resource.data.lastReviewedBy == request.auth.uid
+        && request.resource.data.lastReviewedRole == reviewerRole()
+        && (
+          (reviewerRole() == 'businessDevelopmentManager'
+            && request.resource.data.status == 'pending_tm'
+            && request.resource.data.currentReviewerUid == myProfile().territoryManagerId
+            && request.resource.data.currentReviewerRole == 'territoryManager')
+          || (reviewerRole() == 'territoryManager'
+            && request.resource.data.status == 'pending_regional_head'
+            && request.resource.data.currentReviewerUid == myProfile().regionalHeadId
+            && request.resource.data.currentReviewerRole == 'regionalHead')
+          || (reviewerRole() == 'regionalHead'
+            && request.resource.data.status == 'finalized'
+            && request.resource.data.currentReviewerUid == '')
+        ));
+      allow delete: if isAdmin();
     }
 
     // Deny all collections not explicitly listed above.
