@@ -25,13 +25,26 @@ service cloud.firestore {
       return isAdmin() || (hasProfile() && myProfile().status == 'approved');
     }
 
+    function recordBdmReportsToMe(bdmId) {
+      return bdmId is string && bdmId.size() > 0
+        && exists(/databases/$(database)/documents/users/$(bdmId))
+        && get(/databases/$(database)/documents/users/$(bdmId)).data.territoryManagerId == request.auth.uid;
+    }
+
+    function userBdmReportsToMe(bdmId) {
+      return bdmId is string && bdmId.size() > 0
+        && exists(/databases/$(database)/documents/users/$(bdmId))
+        && get(/databases/$(database)/documents/users/$(bdmId)).data.territoryManagerId == request.auth.uid;
+    }
+
     function canReadRecord() {
       return isAdmin() || (isApproved() && (
         resource.data.ownerId == request.auth.uid
         || (myProfile().role == 'businessDevelopmentManager'
             && resource.data.bdmId == request.auth.uid) // Includes Admin's own entries when Admin is assigned to this BDM
         || (myProfile().role == 'territoryManager'
-            && resource.data.territoryManagerId == request.auth.uid)
+            && (resource.data.territoryManagerId == request.auth.uid
+                || recordBdmReportsToMe(resource.data.bdmId)))
         || (myProfile().role == 'regionalHead'
             && resource.data.regionalHeadId == request.auth.uid)
       ));
@@ -120,7 +133,8 @@ service cloud.firestore {
         || (isApproved() && myProfile().role == 'businessDevelopmentManager'
             && resource.data.bdmId == request.auth.uid)
         || (isApproved() && myProfile().role == 'territoryManager'
-            && resource.data.territoryManagerId == request.auth.uid)
+            && (resource.data.territoryManagerId == request.auth.uid
+                || userBdmReportsToMe(resource.data.bdmId)))
         || (isApproved() && myProfile().role == 'regionalHead'
             && resource.data.regionalHeadId == request.auth.uid);
 
