@@ -671,11 +671,38 @@ onAuthStateChanged(auth,async user=>{
   msg('Login হয়েছে, কিন্তু User Profile পড়তে/তৈরি করতে সমস্যা হয়েছে: '+errorText(e));
  }
 });
-async function getRecords(col){const ref=collection(db,col);if(isAdmin){const snap=await getDocs(ref);return snap.docs.map(d=>({id:d.id,...d.data()}))}const role=profile?.role||'officer',field=role==='businessDevelopmentManager'?'bdmId':role==='territoryManager'?'territoryManagerId':role==='regionalHead'?'regionalHeadId':'ownerId';const teamSnap=await getDocs(query(ref,where(field,'==',currentUser.uid)));let rows=teamSnap.docs.map(d=>({id:d.id,...d.data()}));return rows}
-async function loadTeamRoster(){if(isAdmin)return officers;if(profile?.role==='territoryManager'){const snap=await getDocs(query(collection(db,'users'),where('territoryManagerId','==',currentUser.uid)));officers=snap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>o.status==='approved'&&(['officer','businessDevelopmentManager'].includes(o.role)||(o.role==='admin'&&o.adminActsAsOfficer!==false)));return officers}if(profile?.role==='businessDevelopmentManager'){const snap=await getDocs(query(collection(db,'users'),where('bdmId','==',currentUser.uid)));officers=snap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>o.status==='approved'&&(o.role==='officer'||(o.role==='admin'&&o.adminActsAsOfficer!==false)));return officers}officers=[];return officers}
+async function getRecords(col){
+ const ref=collection(db,col);if(isAdmin){const snap=await getDocs(ref);return snap.docs.map(d=>({id:d.id,...d.data()}))}
+ const role=profile?.role||'officer';
+ if(role==='territoryManager'){
+  // Read both records tagged directly to this TM and records tagged to each BDM in this TM's chain.
+  const bdms=(officers||[]).filter(o=>o.role==='businessDevelopmentManager').map(o=>o.id);
+  const jobs=[getDocs(query(ref,where('territoryManagerId','==',currentUser.uid)))];
+  for(let i=0;i<bdms.length;i+=10)jobs.push(getDocs(query(ref,where('bdmId','in',bdms.slice(i,i+10)))));
+  const snaps=await Promise.all(jobs),unique=new Map();snaps.forEach(s=>s.docs.forEach(d=>unique.set(d.id,{id:d.id,...d.data()})));
+  return [...unique.values()];
+ }
+ const field=role==='businessDevelopmentManager'?'bdmId':role==='regionalHead'?'regionalHeadId':'ownerId';
+ const snap=await getDocs(query(ref,where(field,'==',currentUser.uid)));return snap.docs.map(d=>({id:d.id,...d.data()}));
+}
+async function loadTeamRoster(){
+ if(isAdmin)return officers;
+ if(profile?.role==='territoryManager'){
+  const bdmSnap=await getDocs(query(collection(db,'users'),where('territoryManagerId','==',currentUser.uid)));
+  const bdms=bdmSnap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>o.status==='approved'&&o.role==='businessDevelopmentManager');
+  const all=new Map(bdms.map(o=>[o.id,o]));
+  for(let i=0;i<bdms.length;i+=10){const ids=bdms.slice(i,i+10).map(o=>o.id);if(!ids.length)continue;const snap=await getDocs(query(collection(db,'users'),where('bdmId','in',ids)));snap.docs.forEach(d=>all.set(d.id,{id:d.id,...d.data()}));}
+  // Include any directly mapped TM-level officer/admin profiles too.
+  bdmSnap.docs.forEach(d=>all.set(d.id,{id:d.id,...d.data()}));
+  officers=[...all.values()].filter(o=>o.status==='approved'&&(['officer','businessDevelopmentManager'].includes(o.role)||(o.role==='admin'&&o.adminActsAsOfficer!==false)));
+  return officers;
+ }
+ if(profile?.role==='businessDevelopmentManager'){const snap=await getDocs(query(collection(db,'users'),where('bdmId','==',currentUser.uid)));officers=snap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>o.status==='approved'&&(o.role==='officer'||(o.role==='admin'&&o.adminActsAsOfficer!==false)));return officers}
+ officers=[];return officers;
+}
 async function tagLegacyAdminRecords(){if(!isAdmin)return;const assignedBdm=profile?.bdmId||'';for(const col of ['customers','surveys','visits','dailyTasks']){const snap=await getDocs(query(collection(db,col),where('ownerId','==',currentUser.uid)));for(const d of snap.docs){const x=d.data();const patch={};if(x.createdByRole!=='admin')patch.createdByRole='admin';if(x.createdByUid!==currentUser.uid)patch.createdByUid=currentUser.uid;if(x.adminActsAsOfficer!==true)patch.adminActsAsOfficer=true;if(assignedBdm&&x.bdmId!==assignedBdm)patch.bdmId=assignedBdm;if(Object.keys(patch).length)await updateDoc(doc(db,col,d.id),{...patch,reportingUpdatedAt:serverTimestamp()});}}}
 async function refreshAll(){if(isAdmin){await tagLegacyAdminRecords();await loadAdmin()}else if(['businessDevelopmentManager','territoryManager'].includes(profile?.role))await loadTeamRoster();records.customers=await getRecords('customers');records.surveys=await getRecords('surveys');records.visits=(isAdmin||profile?.role==='officer')?await getRecords('visits'):[];records.dailyTasks=await getRecords('dailyTasks');render();if(isAdmin)await loadAdmin()}
-let dailyTaskUnsubscribe=null;function watchDailyTasks(){if(dailyTaskUnsubscribe){dailyTaskUnsubscribe();dailyTaskUnsubscribe=null;}if(!currentUser)return;const role=profile?.role||'officer',field=role==='businessDevelopmentManager'?'bdmId':role==='territoryManager'?'territoryManagerId':role==='regionalHead'?'regionalHeadId':'ownerId';const unsubs=[],cache=new Map();const publish=()=>{records.dailyTasks=[...cache.values()];renderDailyTaskHistory();renderDailyTaskDashboard()};const attach=(q,key)=>unsubs.push(onSnapshot(q,snap=>{for(const d of snap.docs)cache.set(d.id,{id:d.id,...d.data()});publish()},err=>console.warn('Daily task live listener ('+key+'):',err)));if(isAdmin)attach(collection(db,'dailyTasks'),'admin');else{attach(query(collection(db,'dailyTasks'),where(field,'==',currentUser.uid)),'team');}dailyTaskUnsubscribe=()=>unsubs.forEach(fn=>fn());}
+let dailyTaskUnsubscribe=null;function watchDailyTasks(){if(dailyTaskUnsubscribe){dailyTaskUnsubscribe();dailyTaskUnsubscribe=null;}if(!currentUser)return;const role=profile?.role||'officer',unsubs=[],cache=new Map();const publish=()=>{records.dailyTasks=[...cache.values()];renderDailyTaskHistory();renderDailyTaskDashboard()};const attach=(q,key)=>unsubs.push(onSnapshot(q,snap=>{for(const d of snap.docs)cache.set(d.id,{id:d.id,...d.data()});publish()},err=>console.warn('Daily task live listener ('+key+'):',err)));if(isAdmin)attach(collection(db,'dailyTasks'),'admin');else if(role==='territoryManager'){const bdms=(officers||[]).filter(o=>o.role==='businessDevelopmentManager').map(o=>o.id);attach(query(collection(db,'dailyTasks'),where('territoryManagerId','==',currentUser.uid)),'tm-direct');for(let i=0;i<bdms.length;i+=10)attach(query(collection(db,'dailyTasks'),where('bdmId','in',bdms.slice(i,i+10))),'tm-bdm-'+i);}else{const field=role==='businessDevelopmentManager'?'bdmId':role==='regionalHead'?'regionalHeadId':'ownerId';attach(query(collection(db,'dailyTasks'),where(field,'==',currentUser.uid)),'team');}dailyTaskUnsubscribe=()=>unsubs.forEach(fn=>fn());}
 const LEAD_STATUSES=[
   {name:'New Lead',cls:'new',icon:'✦'},
   {name:'Interested',cls:'interested',icon:'♥'},
@@ -913,10 +940,10 @@ function taskRangeFiltered(){
 function prepareTaskReportFilters(){
  const isBDM=profile?.role==='businessDevelopmentManager',isTM=profile?.role==='territoryManager';
  const group=$('taskReportGroup');if(group){group.innerHTML=(isTM?['officer','unit','area','territory']:isBDM?['officer','unit','area']:isAdmin?['officer','unit','area','territory','region']:['officer']).map(v=>`<option value="${v}">${({officer:'Officer Wise',unit:'Unit Wise',area:'Area Wise',territory:'Territory Wise',region:'Region Wise'})[v]}</option>`).join('');}
- const approved=officers.filter(o=>o.status==='approved'&&(isAdmin||(isBDM&&(o.role==='officer'||(o.role==='admin'&&o.adminActsAsOfficer!==false))&&o.bdmId===currentUser.uid)));
+ const approved=officers.filter(o=>o.status==='approved'&&(isAdmin||(isBDM&&(o.role==='officer'||(o.role==='admin'&&o.adminActsAsOfficer!==false))&&o.bdmId===currentUser.uid)||(isTM&&(['officer','businessDevelopmentManager'].includes(o.role)||(o.role==='admin'&&o.adminActsAsOfficer!==false)))));
  $('taskReportOfficer').innerHTML='<option value="">All Officers</option>'+approved.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} — ${esc(o.employeeId||'')}</option>`).join('');
  $('taskReportUnit').innerHTML='<option value="">All Units</option>'+[...new Set(approved.map(o=>o.unitName||o.branch).filter(Boolean))].sort().map(u=>`<option>${esc(u)}</option>`).join('');
- $('taskReportOfficer').disabled=!(isAdmin||isBDM);$('taskReportUnit').disabled=!(isAdmin||isBDM);$('taskReportGroup').disabled=!(isAdmin||isBDM||isTM);
+ $('taskReportOfficer').disabled=!(isAdmin||isBDM||isTM);$('taskReportUnit').disabled=!(isAdmin||isBDM||isTM);$('taskReportGroup').disabled=!(isAdmin||isBDM||isTM);
  if(!isAdmin&&!isBDM&&!isTM){$('taskReportOfficer').value=currentUser.uid;$('taskReportOfficer').disabled=true;$('taskReportUnit').disabled=true;$('taskReportGroup').value='officer';$('taskReportGroup').disabled=true}
 }
 function taskRowsForReport(){
@@ -1250,7 +1277,7 @@ function reportScopeRows(){const role=profile?.role||'officer';return (records.d
 function prepareTaskReportFiltersV2(){
  const role=profile?.role||'officer',allowed=['admin','businessDevelopmentManager','territoryManager','regionalHead'].includes(role),groups=role==='territoryManager'?['officer','unit','area','territory']:role==='businessDevelopmentManager'?['officer','unit','area']:role==='admin'?['officer','unit','area','territory','region']:['officer'];
  $('taskReportGroup').innerHTML=groups.map(v=>`<option value="${v}">${({officer:'Officer Wise',unit:'Unit Wise',area:'Area Wise',territory:'Territory Wise',region:'Region Wise'})[v]}</option>`).join('');
- const team=officers.filter(o=>o.status==='approved'&&(isAdmin||o.role==='officer'||(o.role==='admin'&&o.adminActsAsOfficer!==false)));
+ const team=officers.filter(o=>o.status==='approved'&&(isAdmin||o.role==='officer'||(role==='territoryManager'&&o.role==='businessDevelopmentManager')||(o.role==='admin'&&o.adminActsAsOfficer!==false)));
  $('taskReportOfficer').innerHTML='<option value="">All Officers</option>'+team.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} — ${esc(o.employeeId||'')}</option>`).join('');
  $('taskReportUnit').innerHTML='<option value="">All Units</option>'+[...new Set(team.map(o=>o.unitName||o.branch).filter(Boolean))].sort().map(u=>`<option>${esc(u)}</option>`).join('');
  ['taskReportOfficer','taskReportUnit','taskReportGroup'].forEach(id=>$(id).disabled=!allowed);
