@@ -283,6 +283,24 @@ body.bdm-view #customerRecords #addCustomerFromRecords{display:none!important}
 .bdm-monthly-projection-card{background:linear-gradient(135deg,#5b21b6,#8b5cf6)!important}
 @media(max-width:650px){.bdm-unit-section{padding:14px!important}.bdm-monitor-card{min-height:132px!important;padding:15px!important}.bdm-monitor-card .metric{font-size:29px!important}}
 
+
+/* SME Daily Tasks — premium corporate header branding */
+header{background:linear-gradient(112deg,#fafdff 0%,#eef5ff 48%,#ffffff 100%)!important;border-bottom:1px solid #d8e5f5!important;box-shadow:0 7px 24px rgba(17,48,88,.09)!important}
+header .head{gap:16px}
+header .brand-block{display:flex;flex-direction:column;justify-content:center;min-width:0}
+header h1{font-size:clamp(18px,2vw,23px)!important;font-weight:900!important;letter-spacing:-.65px!important;line-height:1.12!important;color:#102b4e!important;text-transform:uppercase;gap:12px!important}
+header h1:before{content:"SME"!important;flex:0 0 46px;width:46px!important;height:46px!important;border-radius:15px!important;display:grid!important;place-items:center!important;background:linear-gradient(145deg,#0b2c55 0%,#1769aa 58%,#4c9cf0 100%)!important;color:#fff!important;font-size:14px!important;font-weight:950!important;letter-spacing:.35px!important;box-shadow:0 7px 17px rgba(23,105,170,.28),inset 0 1px 0 rgba(255,255,255,.35)!important;border:1px solid rgba(255,255,255,.72)}
+header p{margin:5px 0 0 58px!important;font-size:10px!important;font-weight:750!important;letter-spacing:1.45px!important;text-transform:uppercase;color:#607895!important;opacity:1!important}
+#headerUser{color:#405675!important}
+@media(max-width:649px){
+ header{height:68px!important;padding:0 10px!important}
+ header .head{gap:7px!important}
+ header h1{font-size:13px!important;letter-spacing:-.25px!important;gap:7px!important;white-space:nowrap!important}
+ header h1:before{flex-basis:35px;width:35px!important;height:35px!important;border-radius:11px!important;font-size:11px!important;letter-spacing:0!important}
+ header p{font-size:7px!important;letter-spacing:.8px!important;margin:3px 0 0 42px!important;white-space:nowrap}
+ #headerUser{font-size:9px!important;max-width:104px}
+}
+
 </style></head><body>
 <header><div class="head"><button type="button" class="secondary hidden" id="backBtn" aria-label="Go back" title="Back">←</button><div class="brand-block"><h1>SME Daily Tasks</h1><p>Cloud-based • Multi-officer • Bangla / English data</p></div><div id="headerUser" class="muted" style="color:white;text-align:right"></div></div></header>
 <main class="wrap">
