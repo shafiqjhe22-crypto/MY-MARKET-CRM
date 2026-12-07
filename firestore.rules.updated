@@ -37,6 +37,19 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(bdmId)).data.territoryManagerId == request.auth.uid;
     }
 
+    function tmReportsToMyRegion(tmId) {
+      return tmId is string && tmId.size() > 0
+        && exists(/databases/$(database)/documents/users/$(tmId))
+        && get(/databases/$(database)/documents/users/$(tmId)).data.regionalHeadId == request.auth.uid;
+    }
+
+    function bdmReportsToMyRegion(bdmId) {
+      return bdmId is string && bdmId.size() > 0
+        && exists(/databases/$(database)/documents/users/$(bdmId))
+        && (get(/databases/$(database)/documents/users/$(bdmId)).data.regionalHeadId == request.auth.uid
+          || tmReportsToMyRegion(get(/databases/$(database)/documents/users/$(bdmId)).data.territoryManagerId));
+    }
+
     function canReadRecord() {
       return isAdmin() || (isApproved() && (
         resource.data.ownerId == request.auth.uid
@@ -46,7 +59,9 @@ service cloud.firestore {
             && (resource.data.territoryManagerId == request.auth.uid
                 || recordBdmReportsToMe(resource.data.bdmId)))
         || (myProfile().role == 'regionalHead'
-            && resource.data.regionalHeadId == request.auth.uid)
+            && (resource.data.regionalHeadId == request.auth.uid
+                || tmReportsToMyRegion(resource.data.territoryManagerId)
+                || bdmReportsToMyRegion(resource.data.bdmId)))
       ));
     }
 
@@ -136,7 +151,9 @@ service cloud.firestore {
             && (resource.data.territoryManagerId == request.auth.uid
                 || userBdmReportsToMe(resource.data.bdmId)))
         || (isApproved() && myProfile().role == 'regionalHead'
-            && resource.data.regionalHeadId == request.auth.uid);
+            && (resource.data.regionalHeadId == request.auth.uid
+                || tmReportsToMyRegion(resource.data.territoryManagerId)
+                || bdmReportsToMyRegion(resource.data.bdmId)));
 
       // Only Admin can approve, suspend, set roles, or change reporting assignments.
       // Users may only update their password-change timestamp.
@@ -218,14 +235,14 @@ service cloud.firestore {
         resource.data.createdByUid == request.auth.uid
         || resource.data.currentReviewerUid == request.auth.uid));
       allow create: if isAdmin() || (isApproved()
-        && myProfile().role in ['businessDevelopmentManager','territoryManager','regionalHead']
+        && myProfile().role in ['businessDevelopmentManager','territoryManager']
         && request.resource.data.createdByUid == request.auth.uid
         && request.resource.data.createdByRole == myProfile().role
         && request.resource.data.currentReviewerUid == request.auth.uid
         && request.resource.data.currentReviewerRole == myProfile().role
         && ((myProfile().role == 'businessDevelopmentManager' && request.resource.data.status == 'pending_bdm')
           || (myProfile().role == 'territoryManager' && request.resource.data.status == 'pending_tm')
-          || (myProfile().role == 'regionalHead' && request.resource.data.status == 'pending_regional_head'))
+          )
         && request.resource.data.originalRows is list
         && request.resource.data.rows is list
         && request.resource.data.reportType in ['dailyReport','dailyProjection','monthlyProjection']);
@@ -249,9 +266,7 @@ service cloud.firestore {
             && request.resource.data.status == 'pending_regional_head'
             && request.resource.data.currentReviewerUid == myProfile().regionalHeadId
             && request.resource.data.currentReviewerRole == 'regionalHead')
-          || (reviewerRole() == 'regionalHead'
-            && request.resource.data.status == 'finalized'
-            && request.resource.data.currentReviewerUid == '')
+
         ));
       allow delete: if isAdmin();
     }
