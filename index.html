@@ -966,10 +966,10 @@ function renderTmExecutiveDashboard(){
  $('tmKpis').querySelectorAll('[data-tm-kpi]').forEach(b=>b.onclick=()=>renderTmKpiDetails(b.dataset.tmKpi));
  $('tmAreaTiles').innerHTML=areas.length?areas.map(area=>{const members=roster.filter(o=>(o.areaName||'Unassigned Area')===area),ids=new Set(members.map(o=>o.id)),count=surveys.filter(x=>ids.has(x.ownerId)).length;return `<button type="button" class="tm-area-card" data-tm-area="${esc(area)}"><strong>${esc(area)}</strong><b>${count}</b><small>${members.length} জন Team Member • Officer-wise Survey দেখুন →</small></button>`}).join(''):'<p class="muted">আপনার Territory-এর Area mapping পাওয়া যায়নি। Admin Panel-এ Area ও Territory Assignment যাচাই করুন।';
  $('tmAreaTiles').querySelectorAll('[data-tm-area]').forEach(b=>b.onclick=()=>renderTmAreaDetails(b.dataset.tmArea));
- // Keep the standard reports visible, but also recognize any additional report type (e.g. Sales Report) stored in dailyTasks.
- const typeLabels={dailyReport:'Daily Report',dailyProjection:'Daily Projection',monthlyProjection:'Monthly Projection',salesReport:'Sales Report',dailyProduction:'Daily Production',monthlyProduction:'Monthly Production'};
- const discovered=[...new Set(tasks.map(t=>String(t.type||'').trim()).filter(Boolean))];
- const ordered=['dailyReport','dailyProjection','monthlyProjection','dailyProduction','monthlyProduction','salesReport',...discovered.filter(t=>!typeLabels[t])].filter((v,i,a)=>a.indexOf(v)===i);
+ // TM dashboard submission monitor is limited to the three approved report types.
+ // Production and Sales reports belong to other dashboards and must not appear under TM.
+ const typeLabels={dailyReport:'Daily Report',dailyProjection:'Daily Projection',monthlyProjection:'Monthly Projection'};
+ const ordered=['dailyReport','dailyProjection','monthlyProjection'];
  const sentStates=new Set(['submitted_to_bdm','submitted_to_tm','submitted_to_regional_head','pending_tm','pending_regional_head','finalized','sent','submitted','approved']);
  $('tmSubmissionGrid').innerHTML=areas.map(area=>{
   const members=roster.filter(o=>(o.areaName||'Unassigned Area')===area),memberIds=new Set(members.map(o=>o.id));
