@@ -226,7 +226,7 @@ service cloud.firestore {
         return isApproved()
           && resource.data.currentReviewerUid == request.auth.uid
           && resource.data.currentReviewerRole == reviewerRole()
-          && reviewerRole() in ['businessDevelopmentManager','territoryManager','regionalHead'];
+          && reviewerRole() in ['businessDevelopmentManager','territoryManager'];
       }
       allow get: if isAdmin() || (isApproved() && (
         resource.data.createdByUid == request.auth.uid
