@@ -272,7 +272,8 @@ service cloud.firestore {
     }
 
 
-    // Customer Handling: monthly Asset snapshots and Officer-managed Liability accounts.
+    // Customer Portfolio v2: Officer/Admin portfolios; BDM/TM/Regional Head have hierarchy-scoped read-only dashboard access.
+    // Managers canReadRecord() only; writes remain restricted to Admin or the owning Officer as defined below.
     match /assetCustomers/{accountKey} {
       allow read: if canReadRecord();
       allow create, update: if isAdmin();
