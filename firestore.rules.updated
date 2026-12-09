@@ -299,7 +299,7 @@ service cloud.firestore {
         && request.resource.data.accountKey == resource.data.accountKey
         && request.resource.data.month == resource.data.month
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'asthaOnboarding','transactionalAccount','onDateEmiPayment',
+          'asthaOnboarding','transactionalAccount','onDateEmiPayment','currentMonthEmiPayment',
           'closedAt','closedAtText','closedBy','closedByName','updatedAt','updatedBy'
         ])
         && request.resource.data.updatedBy == request.auth.uid);
