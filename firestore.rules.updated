@@ -276,7 +276,18 @@ service cloud.firestore {
     // Managers canReadRecord() only; writes remain restricted to Admin or the owning Officer as defined below.
     match /assetCustomers/{accountKey} {
       allow read: if canReadRecord();
-      allow create, update: if isAdmin();
+      allow create: if isAdmin();
+      // Admin may maintain all records; the assigned Officer may only mark their own account Closed.
+      allow update: if isAdmin() || (isApproved()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.accountKey == resource.data.accountKey
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'closed','closedAt','closedAtText','closedBy','closedByName','updatedAt','updatedBy'
+        ])
+        && request.resource.data.closed == true
+        && request.resource.data.closedBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid);
       allow delete: if isAdmin();
     }
     match /assetHandlingMonthly/{monthlyId} {
