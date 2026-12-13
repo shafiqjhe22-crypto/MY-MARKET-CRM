@@ -292,14 +292,19 @@ service cloud.firestore {
     }
     match /assetHandlingMonthly/{monthlyId} {
       allow read: if canReadRecord();
-      allow create: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.ownerId is string
+        && request.resource.data.cifNumber is string
+        && request.resource.data.accountNumber is string
+        && request.resource.data.month is string
+        && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$');
       allow update: if isAdmin() || (isApproved()
         && resource.data.ownerId == request.auth.uid
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.accountKey == resource.data.accountKey
         && request.resource.data.month == resource.data.month
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'asthaOnboarding','transactionalAccount','onDateEmiPayment',
+          'asthaOnboarding','transactionalAccount','onDateEmiPayment','currentMonthEmiPayment',
           'closedAt','closedAtText','closedBy','closedByName','updatedAt','updatedBy'
         ])
         && request.resource.data.updatedBy == request.auth.uid);
