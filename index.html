@@ -1435,9 +1435,24 @@ let assetCurrentRows=[],assetMonthRows=[],liabilityRows=[];
 const managerScopeField=()=>({businessDevelopmentManager:'bdmId',territoryManager:'territoryManagerId',regionalHead:'regionalHeadId'})[profile?.role]||'ownerId';
 async function scopedCustomerDocs(col){
  const role=profile?.role||'officer';
- if(isAdmin)return (await getDocs(collection(db,col))).docs;
- if(role==='officer')return (await getDocs(query(collection(db,col),where('ownerId','==',currentUser.uid)))).docs;
- const field=managerScopeField();return (await getDocs(query(collection(db,col),where(field,'==',currentUser.uid)))).docs;
+ const ref=collection(db,col);
+ if(isAdmin)return (await getDocs(ref)).docs;
+ if(role==='officer')return (await getDocs(query(ref,where('ownerId','==',currentUser.uid)))).docs;
+ // Managers must see every account owned by officers in their full reporting tree,
+ // not only records whose bdmId / territoryManagerId / regionalHeadId equals their UID.
+ const unique=new Map();
+ const addSnap=snap=>snap.docs.forEach(d=>unique.set(d.id,d));
+ const field=managerScopeField();
+ const direct=await getDocs(query(ref,where(field,'==',currentUser.uid)));
+ addSnap(direct);
+ const officerIds=[...new Set((officers||[]).filter(o=>o.status==='approved'&&o.role==='officer'&&o.id).map(o=>o.id))];
+ // Firestore 'in' queries are chunked conservatively for broad SDK compatibility.
+ for(let i=0;i<officerIds.length;i+=10){
+   const ids=officerIds.slice(i,i+10);
+   const snap=await getDocs(query(ref,where('ownerId','in',ids)));
+   addSnap(snap);
+ }
+ return [...unique.values()];
 }
 function customerHandlingScope(){return {ownerId:currentUser.uid,officerId:profile?.employeeId||profile?.employeeID||'',officerName:profile?.name||'',bdmId:profile?.bdmId||'',territoryManagerId:profile?.territoryManagerId||'',regionalHeadId:profile?.regionalHeadId||'',unitName:profile?.unitName||profile?.branch||'',areaName:profile?.areaName||'',territory:profile?.territory||'',region:profile?.region||''}}
 function csvRows(text){const rows=[];let row=[],v='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>String(x).trim()))rows.push(row);row=[];v=''}else v+=c}row.push(v);if(row.some(x=>String(x).trim()))rows.push(row);const headers=(rows.shift()||[]).map(x=>String(x).replace(/^\uFEFF/,'').trim().toLowerCase().replace(/[^a-z0-9]/g,''));return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,String(r[i]??'').trim()])))}
